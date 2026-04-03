@@ -73,9 +73,7 @@ Sub-step masks default to all sub-steps firing, so steps with no mask set behave
 
 ## Linked Tracks (v1.4.4)
 
-Linked Tracks lets a CV track follow another track as a source - either for pitch transposition (CV source) or as a clock signal (gate source). Linking is set per-track and stored with the pattern. 
-
-_Note: The UI will let you select a track to follow from a gate track, but currently this does nothing._
+Linked Tracks lets a CV track follow another track as a source - either for pitch transposition (CV source) or as a clock signal (gate source). Linking is set per-track and stored with the pattern.
 
 ### Entering Follow Assign Mode
 

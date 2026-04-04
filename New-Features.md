@@ -107,7 +107,7 @@ The selected CV track follows another CV track as a transpose source. The source
 
 The selected CV track's step values are replaced entirely by the source CV track's current output. The target track outputs exactly what the source track outputs, ignoring its own programmed steps.
 
-**Use case:** temporarily override a melodic track with the output of another sequence -- useful for creating fills, constrained randomness, and probably other things I haven't yet thought of.
+**Use case:** temporarily override a melodic track with the output of another sequence -- useful for unison lines, hard pitch coupling, or driving a track from a live CV input routed through another channel.
 
 ---
 

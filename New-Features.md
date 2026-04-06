@@ -2,16 +2,19 @@
 
 This page covers features added beyond the stock 4ms Catalyst Sequencer firmware. All features are Sequencer mode only unless noted.
 
+> **v1.4.6 is a release candidate.** Features are considered stable; final testing in progress.
+
 ---
 
 ## Phase Scrub Lock (v1.4.1)
 
-**Combo:** COPY + GLIDE
+**Combo:** COPY + GLIDE (short press — release either button before 1.5s)
 
 Locks the Phase Scrub slider at its current position, preventing accidental playhead jumps during performance.
 
-- Press **COPY + GLIDE** to lock. Encoder 8 LED blinks red while locked.
-- Press **COPY + GLIDE** again to unlock. The slider uses **pickup behavior** - it resumes control only after physically reaching the locked position, so the playhead never jumps on unlock.
+- Press **COPY + GLIDE** and release either button to toggle lock. Encoder 8 LED blinks red while locked.
+- Holding both buttons past 1.5s enters the **Scrub Settings page** instead of toggling.
+- On unlock, the slider uses **pickup behavior** — it resumes control only after physically reaching the locked position, so the playhead never jumps.
 - Encoder 8 continues blinking during pickup; stops once the slider catches up.
 
 ---
@@ -164,12 +167,170 @@ A CV track can have both a CV follow source (Blue or Lavender) and a gate clock 
 
 ---
 
+## Sub-step Page Navigation (v1.4.6)
+
+**Combo:** SHIFT + PAGE button (while in sub-step mask edit mode)
+
+For sequences longer than 8 steps, you can now change pages without exiting sub-step edit mode. Previously the only way to navigate was to exit (losing edit context), change page, and re-enter.
+
+---
+
+## Phase Scrub Lock persistence (v1.4.6)
+
+Phase Scrub Lock (COPY + GLIDE short press) now **survives power cycles**. On boot with the lock restored, the slider enters pickup mode automatically — the playhead stays at the locked position until the slider physically reaches it.
+
+---
+
+## Phase Scrub Performance Page (v1.4.6)
+
+**Entry:** Hold **COPY + GLIDE** for 1.5 seconds.  
+**Exit:** **COPY + GLIDE** (any duration) or **Play/Reset**.
+
+A dedicated performance page for Phase Scrub. All settings are stored and survive reboots.
+
+### Page controls at a glance
+
+| Encoder | Function | LED |
+|---------|----------|-----|
+| 1 | Quantize | Orange = on, unlit = off |
+| 2 | Slider Performance Mode | Unlit / green / blue / cyan |
+| 3 | Granular Width *or* Debounce Delay | Dim→bright orange / dim→bright white |
+| 4 | Orbit Direction | Green / blue / orange / lavender |
+| 8 | Phase Scrub Lock | Red = locked, unlit = unlocked |
+
+**Page buttons:** Toggle per-track scrub participation. Lit = track follows scrub; unlit = track ignores scrub and plays normally.
+
+---
+
+### Quantize (Enc 1)
+
+Behavior depends on the active slider performance mode.
+
+**Standard and Granular:** snaps the phase scrub or orbit window center to the nearest step boundary. The playhead jumps cleanly between steps instead of scrubbing continuously.
+
+**Beat Repeat:** controls entry timing when coming in from the off position (slider at zero).
+- **Off** — fires the instant you release SHIFT. Your timing, your control. Great for drummers and anyone who wants to punch in on a specific hit.
+- **On** — snaps to the nearest step boundary. If you release SHIFT in the first half of the current step it fires immediately; if you release in the second half it waits for the next step. Maximum wait is half a step period. Great for non-drummers and DJ-style use — release anywhere near the beat and it lands cleanly.
+
+---
+
+### Slider Performance Mode (Enc 2)
+
+Selects what the Phase Scrub slider does in real time. Turn CW to step through modes, CCW to go back.
+
+#### Unlit — Standard Phase Scrub
+
+Default behavior. The slider continuously positions the playhead across the full pattern.
+
+---
+
+#### Green — Granular Sequencing
+
+The slider positions a **looping orbit window** within the sequence. The sequencer repeats steps within that window at the normal clock rate, similar to how granular synthesis loops a grain of audio.
+
+- **Enc 3 (Width):** Size of the window, as a percentage of pattern length. At 0% the orbit is off and the slider falls back to standard phase scrub. At 100% the orbit covers the full pattern. LED scales from unlit (0%) to bright orange (100%).
+- **Enc 4 (Direction):** Playback direction within the window. Turn CW to advance through modes, CCW to go back. Enc 4 is unlit and inactive in all other modes.
+  - **Green** — Forward (left to right through the window)
+  - **Blue** — Backward
+  - **Orange** — Ping-pong (bounces between window edges)
+  - **Lavender** — Random (jumps to a random step in the window each tick)
+
+The orbit position counter advances continuously. Sliding to a new center moves the window without resetting the counter — the orbit keeps playing uninterrupted, and the window shifts underneath it. Quantize (Enc 1) snaps the window center to the nearest step boundary.
+
+Tracks excluded from scrub via the page buttons continue normal clock-driven playback regardless of orbit width or direction.
+
+**Use case:** position the slider at a short phrase within a longer sequence and have it loop at the pattern's clock rate. Move the slider during performance to jump to different sections. Gradually widen the window to let more of the pattern through.
+
+---
+
+#### Blue — Beat Repeat (8 zones, with triplets)
+
+The slider selects a **rhythmic subdivision rate** at which the current orbit repeats. The beat repeat fires independently of the master clock, locked to BPM. Slide all the way left to turn beat repeat off.
+
+The slider is divided into 8 equal zones:
+
+| Zone | Division | Feel |
+|------|----------|------|
+| 1 | 1/2 | Half note |
+| 2 | 1/4 | Quarter note |
+| 3 | 1/4T | Quarter triplet |
+| 4 | 1/8 | Eighth note |
+| 5 | 1/8T | Eighth triplet |
+| 6 | 1/16 | Sixteenth note |
+| 7 | 1/16T | Sixteenth triplet |
+| 8 | 1/32 | Thirty-second |
+
+- **Enc 3 (Debounce):** How long the slider must sit in a zone before it commits. LED scales dim→bright white. Default is 150ms; range is 50ms–1500ms. A longer debounce makes it easier to swipe through zones without accidentally committing. This setting is transient and resets on reboot.
+- **Enc 4:** Unlit and inactive in beat repeat modes.
+
+**Use case:** hold the slider on 1/8 during a breakdown for a stuttering repeat effect. Slide right for increasingly rapid subdivisions. Set Width > 0 (using Granular enc 3 before switching to beat repeat) to cycle through a small phrase at the repeat rate rather than hammering a single step.
+
+---
+
+#### Cyan — Beat Repeat (4 zones, no triplets)
+
+Like Blue but with four wider zones — easier to target by hand during performance:
+
+| Zone | Division | Feel |
+|------|----------|------|
+| 1 | 1/2 | Half note |
+| 2 | 1/4 | Quarter note |
+| 3 | 1/8 | Eighth note |
+| 4 | 1/16 | Sixteenth note |
+
+Enc 3 (Debounce) works the same as in Blue mode. Enc 4 is unlit and inactive. Use Cyan when you want broad, clean division changes with minimal risk of landing on a triplet by accident.
+
+---
+
+### Staging a division change with SHIFT
+
+In either beat repeat mode, **hold SHIFT** to freeze both the active division and the looped step — the slider can be repositioned freely without committing to a new zone or scrubbing through the pattern. When you release SHIFT, the pending zone commits immediately (no debounce wait) and the slider resumes control of orbit_center.
+
+This is also the cleanest way to return to zero: hold SHIFT, slide all the way left, release SHIFT to drop out of beat repeat on the beat.
+
+### Locking a step at beat repeat entry
+
+When entering beat repeat from off (slider at zero → shift release → beat repeat starts), the loop always locks to the **first step that fires**, not the step that was playing when you released SHIFT. This eliminates reaction-time lag as a source of error.
+
+When that first fire happens depends on **Quantize (Enc 1)**:
+
+- **Quantize off:** fires immediately on SHIFT release. Release on the hit you want — the loop locks to that step instantly.
+- **Quantize on:** fires at the nearest step boundary. Release anywhere near the beat and the loop snaps to the cleanest landing point automatically.
+
+After entry the slider is in pickup mode — move it intentionally to take over which step is looped.
+
+---
+
+### Phase Scrub Lock in performance modes
+
+Phase Scrub Lock (Enc 8, or COPY + GLIDE short press) works in all slider performance modes. When locked:
+
+- **Granular:** orbit window stays centered at the locked position.
+- **Beat Repeat:** active zone and looped step are both frozen — the physical slider has no effect.
+
+Unlock behavior is the same as in standard mode: the slider re-engages after physically reaching the locked position (pickup mode).
+
+---
+
 ## Tips
 
-- Phase Scrub Lock is most useful mapped to a performable moment - lock before a breakdown, unlock on the drop.
+### Phase Scrub and performance
+
+- Phase Scrub Lock is most useful at a performable moment — lock before a breakdown, unlock on the drop.
+- In Beat Repeat, set a longer debounce (Enc 3) and use SHIFT staging for precise division drops: hold SHIFT, slide to target, release on the beat.
+- Cyan mode (4-zone beat repeat) is easier to play live. Blue mode (8-zone) gives you triplet access but a smaller target for each zone — set debounce longer to compensate.
+- Exclude a track from scrub (page button unlit) to keep it as a rhythmic anchor while granular or beat repeat reshapes everything else.
+- In Granular mode, set direction to Ping-pong or Random for textures that don't repeat predictably even when the orbit window is stationary.
+- Lock the scrub in Granular mode after dialing in an orbit position to freeze the loop while freeing your hand from the slider.
+
+### Ratchets, repeats, and sub-steps
+
 - Repeats are particularly effective on the last step of a pattern to create odd-length phrases that shift against other tracks.
 - In the sub-step editor, setting a ratcheted step to `x o x o` produces a pattern that feels half the ratchet rate without changing the clock division.
 - Mixing ratchets and repeats across steps in the same pattern produces complex polyrhythmic structures from a short base sequence.
+
+### Linked Tracks
+
 - In Orange mode, a CV track with a shorter length than the gate track will cycle through its pitches faster during ratcheted steps, creating repeating melodic fragments that change phase relative to the gate pattern.
 - In Yellow mode, a repeat count of ×3 on a gate step produces 4 pitches from the CV track (the step start plus 3 repeat ticks) for that single gate event.
 - Transpose Follow with a 2-step CV source set to a root and a fifth produces automatic power-chord-style transposition of any melody it follows.

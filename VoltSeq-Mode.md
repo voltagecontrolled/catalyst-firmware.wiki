@@ -19,7 +19,7 @@ VoltSeq uses the same physical panel as the Catalyst Sequencer. Panel controls a
 | Tap Tempo | Tap tempo |
 | Glide | GLIDE modifier (hold for glide time / gate offset / pulse width) |
 | Chan. | Channel arm / Channel Edit |
-| Shift | Modifier; hold 1.5 s alone = Global Settings |
+| Shift | Modifier; Shift+Chan. (hold 2 s) = Global Settings |
 | Fine | Fine-adjust modifier; Fine+Glide = Performance page / lock |
 | Clock In | External clock input |
 | Reset jack | Hardware reset trigger |
@@ -56,9 +56,15 @@ Default range for new channels is **−5V to +5V**. Changing a channel's type do
 
 ## Clock
 
-- **External clock:** patch a signal into **Clock In**. VoltSeq locks to it automatically.
+- **External clock:** patch a signal into **Clock In**. VoltSeq locks to it automatically at 1 pulse per 16th note (16 PPQN). When the cable is removed, the internal clock resumes at the same tempo.
 - **Internal clock:** tap **Tap Tempo** to set BPM (first two taps are ignored; BPM updates on the third tap and beyond). Fine-tune BPM in Global Settings (encoder 6).
-- **Reset jack:** a trigger resets all channels to step 1.
+- **Reset jack:** a trigger resets all channels to step 1 immediately and fires the first step's output, so the sequence is in sync from the moment the pulse arrives.
+
+---
+
+## Main Mode
+
+The **main mode** is VoltSeq's default state — reached on boot, after disarming, or after exiting any editor. All other modes are entered from here and return here on exit. While in any modal editor (Channel Edit, Global Settings, Performance Page, Clear Mode), the entry combos for other modals are silently ignored — you must exit the current mode first. The only exception is **Channel Edit**, which can also be entered while a channel is armed.
 
 ---
 
@@ -78,7 +84,7 @@ Settings are saved to flash whenever play/stop is toggled.
 
 ### Clear Mode
 
-Hold **Shift + Play/Reset** for 600 ms. All page button LEDs and the Play LED slow-blink to confirm entry.
+From the main mode: hold **Shift + Play/Reset** for 600 ms. All page button LEDs and the Play LED slow-blink to confirm entry.
 
 | Action | Result |
 |---|---|
@@ -90,7 +96,7 @@ Hold **Shift + Play/Reset** for 600 ms. All page button LEDs and the Play LED sl
 
 Steps are organized into **8 pages of 8 steps** per channel, giving 64 total steps per channel.
 
-**Shift + Page button N** navigates to page N in every mode: normal, armed (any channel type), Channel Edit, Glide Step Editor, and Performance Page.
+**Shift + Page button N** navigates to page N in every mode: normal, armed (any channel type), Channel Edit, and Performance Page.
 
 While Shift is held (in normal or armed mode), the page buttons switch to a **navigation indicator**: the currently selected page button lights solid, and the encoder LED for the currently tracked channel blinks to confirm which channel's chaselight you are viewing. Pressing any page button in this state navigates without editing any steps.
 
@@ -118,7 +124,7 @@ The tracked channel updates two ways:
 
 ## Armed Mode
 
-**CHAN + Page button N** arms channel N for focused editing. The encoder LED for that channel blinks. To disarm:
+From the main mode: **CHAN + Page button N** arms channel N for focused editing. The encoder LED for that channel blinks. To disarm:
 
 - **CHAN + same Page button N** — disarm
 - **Play/Reset** — disarm without stopping playback
@@ -165,27 +171,27 @@ The slider maps across the channel's configured **Range**.
 
 ## GLIDE Modifier
 
-Hold **Glide** to access per-channel live parameters:
+Hold **Glide** (unarmed) to access per-channel live parameters.
+
+**No page button held:**
 
 | Encoder N | CV channel | Gate channel | Trigger channel |
 |---|---|---|---|
 | Turn | Glide time (0–10 s) | Offset all gate lengths | Trigger pulse width (1–100 ms) |
 
-**Step held + Glide + Encoder N (Gate channel):** set ratchet count for that specific step of Gate channel N.
+**Page button N held + Encoder M (Gate channel):** set ratchet count for step N of Gate channel M.
 
-**Shift + Glide + encoder N:** offset all ratchet/repeat counts for Trigger channel N.
+**Shift + Glide + Encoder N (Trigger channel):** offset all ratchet/repeat counts for Trigger channel N.
 
-For CV channels, glide time is a channel-level setting (how long the slew takes). Which steps actually slew is controlled per-step while armed — see **Armed CV Channel** below.
+**CV glide time** is a channel-level setting — it controls how long the slew takes. *Which steps* actually slew is set per-step while armed: hold Glide while an armed CV channel is active and turn encoders to enable or disable glide flags on individual steps.
 
 ---
 
 ## Channel Edit
 
-**Entry:** Press and release **Shift + Chan.** (short tap — release before 2 seconds). A 2-second hold enters Global Settings instead.
+**Entry:** From the main mode or while armed — press and release **Shift + Chan.** (short tap — release before 2 seconds). A 2-second hold enters Global Settings instead.
 
-Press a **Page button** to focus that channel. Encoders edit per-channel settings for the focused channel.
-
-**Long-press** (600 ms) a Page button to **clear all steps** for that channel.
+Press a **Page button** to focus that channel. Encoders edit per-channel settings for the focused channel. To clear a channel's steps, use **Shift + Play → Clear Mode** (see above).
 
 **Page buttons** show a chaselight for the focused channel's current playing position. While **Shift is held**, the page buttons switch to a page indicator (currently selected page lights solid) so you can orient yourself before navigating.
 
@@ -208,7 +214,7 @@ Press a **Page button** to focus that channel. Encoders edit per-channel setting
 
 ## Global Settings
 
-**Entry:** Hold **Shift + Chan.** for **2 seconds**. The hold is a two-button combo: press and hold both Shift and Chan. together; if either is released before 2 seconds, it fires as a short tap instead (which enters/exits Channel Edit). Any other button press during the hold cancels it.
+**Entry:** From the main mode — hold **Shift + Chan.** for **2 seconds**. The hold is a two-button combo: press and hold both Shift and Chan. together; if either is released before 2 seconds, it fires as a short tap instead (which enters/exits Channel Edit). Any other button press during the hold cancels it.
 
 **Exit:** **Play/Reset** — saves and returns.
 
@@ -217,31 +223,24 @@ Press a **Page button** to focus that channel. Encoders edit per-channel setting
 | Encoder | Panel label | Parameter | LED |
 |---|---|---|---|
 | 1 | Start | Play/Stop reset mode | Red = on (Stop also resets to step 1), off = off |
-| 3 | Length | Master reset steps | Red = musical snap (8/16/32/64), orange = other value, off = disabled |
 | 6 | BPM/Clock Div | Internal BPM | Yellow pulse = current phase; **white** pulse at 80/100/120/140 BPM |
 
 ### Play/Stop Reset Mode
 
 When **on** (encoder 1 red): pressing Stop resets all channels to step 1 in addition to stopping playback. Useful for performance situations where you always want sequences to restart from the top.
 
-### Master Reset
-
-When non-zero (encoder 3): all channels automatically reset to step 1 every N master clock ticks. At **8, 16, 32, or 64** steps the LED turns red — these align to musical bar lengths at common channel lengths.
-
 ### Reset Leader
 
-**Page buttons** select a **reset leader channel** (radio select — only one at a time). When the leader channel completes its sequence and wraps back to step 1, all other channels reset with it, keeping everything phase-locked.
+**Page buttons** select a **reset leader channel** (radio select — only one at a time). When the leader channel completes its sequence and wraps back to step 1, all channels reset with it and fire their step 1 outputs immediately — keeping everything phase-locked with no timing gap.
 
 - Tap a page button to select that channel as leader (button lights up)
 - Tap the lit button again to deselect (no leader)
-
-**Priority:** if Master Reset is set (encoder 3 ≠ 0), it overrides the Reset Leader.
 
 ---
 
 ## Performance Page
 
-**Entry:** Hold **Fine + Glide** for 1.5 seconds. Encoder LEDs light to confirm. Releasing before 1.5 s cancels without entering.
+**Entry:** From the main mode — hold **Fine + Glide** for 1.5 seconds. Encoder LEDs light to confirm. Releasing before 1.5 s cancels without entering.
 
 **Exit:** **Play/Reset** — saves to flash.
 
@@ -275,7 +274,7 @@ Shown immediately on entry. Encoder LEDs reflect current values.
 
 Toggle the slider lock with either:
 - **Encoder 8** (Random) while in Performance Page Settings
-- **Short Fine + Glide** (tap and release before 1.5 s) — works from anywhere, including outside the Performance Page
+- **Short Fine + Glide** (tap and release before 1.5 s) — works from the main mode or from within the Performance Page
 
 **Locked:** slider is frozen at its current position; encoder 8 LED is red.
 
@@ -319,7 +318,6 @@ VoltSeq saves automatically at these moments:
 | Channel Edit — page buttons | Chaselight for focused channel |
 | Channel Edit, Shift held | Page buttons: current page lit solid (not focused channel) |
 | Global Settings — enc 1 | Red = play/stop reset on, off = off |
-| Global Settings — enc 3 | Red = snap steps (8/16/32/64), orange = other, off = disabled |
 | Global Settings — enc 6 | BPM color zone pulse (red <50, orange 50–79, yellow 80–99, green 100–119, blue 120–149, teal 150–179, lavender 180+) |
 | Global Settings — page buttons | Lit = reset leader channel |
 | Performance Page | Each encoder: channel's current output step color |
